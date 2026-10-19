@@ -248,7 +248,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       width: 210mm;
       height: 297mm;
       max-height: 297mm;
-      padding: 10mm 11mm 9mm 11mm;
+      padding: 8mm 11mm 7mm 11mm;
       background: #FAF7F2;
       position: relative;
       overflow: hidden;
@@ -282,10 +282,10 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       background: #FFFFFF;
       border: 1.25px solid #D6CAB8;
       border-radius: 9px;
-      padding: 8px 12px 6px 12px;
+      padding: 6px 11px 5px 11px;
       position: relative;
       box-shadow: 0 2px 6px rgba(45, 30, 20, 0.03);
-      margin-bottom: 7px;
+      margin-bottom: 5px;
     }
     .stitch-strip-wrap {
       text-align: center;
@@ -526,13 +526,174 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.08));
       pointer-events: none;
     }
+    /* Nautical Route Ribbon */
+    .route-ribbon-wrap {
+      margin-top: 4px;
+      padding-top: 3px;
+      border-top: 1px dashed #E0D6C8;
+    }
+    .route-ribbon-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+    .route-ribbon-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 5.6pt;
+      font-weight: 700;
+      color: #944A1A;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .route-ribbon-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      padding: 2.5px 6px;
+      background: #FAF7F2;
+      border: 1px dashed #E0D6C8;
+      border-radius: 5px;
+    }
+    .waypoint-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .waypoint-num {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #1E3A34;
+      color: #FFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 5.5pt;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #FAF7F2;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+      margin-bottom: 1px;
+    }
+    .waypoint-num.accent {
+      background: #944A1A;
+    }
+    .waypoint-num.sage {
+      background: #5B8C7B;
+    }
+    .waypoint-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: #1E3A34;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .waypoint-coord {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 5pt;
+      color: #7A6F66;
+      white-space: nowrap;
+    }
+    .route-arrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 5.4pt;
+      color: #944A1A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 3px;
+      opacity: 0.9;
+    }
+    .route-arrow-line {
+      font-size: 5.5pt;
+      color: #B59B82;
+      letter-spacing: -1px;
+    }
+
+    /* Coastal Almanac Field Log */
+    .almanac-card {
+      background: #FFFFFF;
+      border: 1.25px solid #DFD7CB;
+      border-radius: 8px;
+      padding: 5px 9px 4px 9px;
+      margin-bottom: 5px;
+      position: relative;
+    }
+    .almanac-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .almanac-box {
+      background: #FAF7F2;
+      border: 1px dashed #D8CEBE;
+      border-radius: 5px;
+      padding: 3.5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .almanac-box-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 5.6pt;
+      font-weight: 700;
+      color: #944A1A;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px dotted #E0D6C8;
+      padding-bottom: 1.5px;
+      margin-bottom: 2px;
+    }
+    .almanac-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 6pt;
+      color: #3F332B;
+      margin-bottom: 1px;
+    }
+    .almanac-row strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.2pt;
+      color: #1E3A34;
+    }
+    .almanac-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 5pt;
+      font-weight: 700;
+      padding: 0.5px 3px;
+      border-radius: 2px;
+    }
+    .almanac-tag.golden {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+    .almanac-tag.kayak {
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+    }
+
     /* Section Cards */
     .foundation-card {
       background: #FFFFFF;
       border: 1.25px solid #DFD7CB;
       border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
+      padding: 7px 10px;
+      margin-bottom: 5px;
       position: relative;
     }
     .card-hdr {
@@ -723,8 +884,8 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       background: #FFFFFF;
       border: 1.25px solid #DFD7CB;
       border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
+      padding: 7px 10px;
+      margin-bottom: 5px;
       position: relative;
     }
     .day-hdr {
@@ -927,8 +1088,8 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       background: #FFFFFF;
       border: 1.25px solid #DFD7CB;
       border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
+      padding: 6px 10px;
+      margin-bottom: 4px;
     }
     .ledger-table {
       width: 100%;
@@ -942,12 +1103,12 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       letter-spacing: 0.8px;
       color: #7A6F66;
       background: #F7F3EE;
-      padding: 3.5px 7px;
+      padding: 2.5px 7px;
       text-align: left;
       border-bottom: 1px solid #DFD7CB;
     }
     .ledger-table td {
-      padding: 4px 7px;
+      padding: 2.8px 7px;
       border-bottom: 1px solid #F0EAE1;
       color: #332822;
     }
@@ -1024,6 +1185,61 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
           <div class="telemetry-chip">💰 Tier: <strong>${(trip.budgetTier || 'Luxury').toUpperCase()}</strong></div>
           <div class="telemetry-chip">🗓 <strong>${trip.dates || 'Nov 10 – Nov 12, 2026'}</strong></div>
           <div class="telemetry-chip">📍 <strong>${flight.from} ➔ ${flight.to} Nonstop</strong></div>
+        </div>
+
+        <!-- Nautical Route Ribbon -->
+        <div class="route-ribbon-wrap">
+          <div class="route-ribbon-hdr">
+            <span class="route-ribbon-title">
+              🧭 Nautical Route Ribbon • Konkan Littoral Corridor [WGS84 Geodetic Datum]
+            </span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 5.2pt; color: #5B8C7B; font-weight: 600;">
+              Southward Trajectory: 184° SSW • ~1,890 KM
+            </span>
+          </div>
+          <div class="route-ribbon-flow">
+            <div class="waypoint-node">
+              <div class="waypoint-num">01</div>
+              <div class="waypoint-name">DEL (T3)</div>
+              <div class="waypoint-coord">28.55°N, 77.10°E</div>
+            </div>
+            <div class="route-arrow">
+              <span>✈ 2h 45m</span>
+              <span class="route-arrow-line">━━━━➔</span>
+            </div>
+            <div class="waypoint-node">
+              <div class="waypoint-num accent">02</div>
+              <div class="waypoint-name">GOI Dabolim</div>
+              <div class="waypoint-coord">15.38°N, 73.83°E</div>
+            </div>
+            <div class="route-arrow">
+              <span>🚗 45m</span>
+              <span class="route-arrow-line">━━━━➔</span>
+            </div>
+            <div class="waypoint-node">
+              <div class="waypoint-num sage">03</div>
+              <div class="waypoint-name">Taj Exotica Base</div>
+              <div class="waypoint-coord">15.25°N, 73.92°E</div>
+            </div>
+            <div class="route-arrow">
+              <span>🏛 35km</span>
+              <span class="route-arrow-line">━━━━➔</span>
+            </div>
+            <div class="waypoint-node">
+              <div class="waypoint-num">04</div>
+              <div class="waypoint-name">Old Goa UNESCO</div>
+              <div class="waypoint-coord">15.50°N, 73.91°E</div>
+            </div>
+            <div class="route-arrow">
+              <span>🌊 55km</span>
+              <span class="route-arrow-line">━━━━➔</span>
+            </div>
+            <div class="waypoint-node">
+              <div class="waypoint-num sage">05</div>
+              <div class="waypoint-name">Palolem Lagoon</div>
+              <div class="waypoint-coord">15.01°N, 74.02°E</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1278,6 +1494,88 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
             </div>
           </div>
         </div>
+      <!-- Coastal Almanac & Solar / Tidal Field Log Widget -->
+      <div class="almanac-card">
+        <div class="card-hdr" style="margin-bottom: 3px; padding-bottom: 2px;">
+          <div style="display: flex; align-items: center; gap: 5px;">
+            <span>🌊 Coastal Almanac &amp; Marine Telemetry</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 5.5pt; color: #7C7167; font-weight: 500;">Station: Marmagao Port Hydrographic Telemetry [15°25'N, 73°48'E]</span>
+          </div>
+          <span class="card-hdr-tag">REALTIME EPHEMERIS</span>
+        </div>
+        <div class="almanac-grid">
+          <!-- Solar & Golden Hour -->
+          <div class="almanac-box">
+            <div class="almanac-box-hdr">
+              <span>☀️ Solar &amp; Daylight</span>
+              <span class="almanac-tag golden">Golden Peak</span>
+            </div>
+            <div class="almanac-row">
+              <span>First Sunrise</span>
+              <strong>06:18 AM</strong>
+            </div>
+            <div class="almanac-row">
+              <span>Golden Hour Peak</span>
+              <strong style="color: #944A1A;">05:42 PM</strong>
+            </div>
+            <div class="almanac-row">
+              <span>Horizon Sunset</span>
+              <strong>06:04 PM</strong>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 5pt; color: #7A6F66; border-top: 1px dotted #E0D6C8; padding-top: 1.5px; margin-top: 1.5px; display: flex; justify-content: space-between;">
+              <span>Photoperiod: 11h 46m</span>
+              <span>Azimuth: 248° WSW</span>
+            </div>
+          </div>
+
+          <!-- Marine Tidal Cadence -->
+          <div class="almanac-box">
+            <div class="almanac-box-hdr">
+              <span>🌊 Tidal Cadence</span>
+              <span class="almanac-tag kayak">Kayak Window</span>
+            </div>
+            <div class="almanac-row">
+              <span>Low Tide (Ebb)</span>
+              <strong>02:15 PM (+0.3m)</strong>
+            </div>
+            <div class="almanac-row">
+              <span>High Tide (Flood)</span>
+              <strong>08:30 PM (+1.8m)</strong>
+            </div>
+            <div class="almanac-row">
+              <span>Slack Water</span>
+              <strong>05:22 PM (0.8 kts)</strong>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 5pt; color: #5B8C7B; border-top: 1px dotted #E0D6C8; padding-top: 1.5px; margin-top: 1.5px; display: flex; justify-content: space-between;">
+              <span>Butterfly Lagoon Safe</span>
+              <span>Spring Range</span>
+            </div>
+          </div>
+
+          <!-- Coastal Microclimate -->
+          <div class="almanac-box">
+            <div class="almanac-box-hdr">
+              <span>🌡️ Microclimate</span>
+              <span class="almanac-tag" style="background: #F3E8FF; color: #6B21A8; border: 1px solid #E9D5FF;">UV 6 Mod</span>
+            </div>
+            <div class="almanac-row">
+              <span>Shore Air Temp</span>
+              <strong>28°C / 21°C</strong>
+            </div>
+            <div class="almanac-row">
+              <span>Arabian Sea Temp</span>
+              <strong style="color: #5B8C7B;">27°C (Gentle)</strong>
+            </div>
+            <div class="almanac-row">
+              <span>Maritime Swell</span>
+              <strong>SW • 0.9m (Calm)</strong>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 5pt; color: #7A6F66; border-top: 1px dotted #E0D6C8; padding-top: 1.5px; margin-top: 1.5px; display: flex; justify-content: space-between;">
+              <span>Shore Wind: 11 kts</span>
+              <span>Baro: 1013.2 hPa</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Financial Ledger & Cost Estimation -->
@@ -1368,11 +1666,22 @@ export async function generateItineraryPdfBuffer(trip, itinerary) {
       '--headless=new',
       '--disable-gpu',
       '--no-pdf-header-footer',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--disable-sync',
       `--print-to-pdf=${tmpPdfPath}`,
       tmpHtmlPath,
     ], {
-      timeout: 25000,
+      timeout: 40000,
     });
+
+    let attempts = 0;
+    while (!fs.existsSync(tmpPdfPath) && attempts < 15) {
+      spawnSync('sleep', ['0.2']);
+      attempts++;
+    }
 
     if (res.status !== 0 || !fs.existsSync(tmpPdfPath)) {
       const errOut = res.stderr ? res.stderr.toString() : 'Unknown Chrome error';

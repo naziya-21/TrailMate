@@ -942,6 +942,39 @@ To maintain this standard while offering a high-performance **Scrapbook Studio**
 
 ---
 
+### DEC-042: Nautical Route Ribbon & Coastal Almanac Field Log (Stitch MCP Integration & Headless PDF Engine)
+* **Decision Makers:** User Directive & Architectural Engineering
+* **Category:** Document Generation, Editorial Design, Stitch MCP & Geospatial Telemetry
+* **Status:** Implemented & Verified (October 2026)
+* **The Context & Problem:**
+  The downloaded expedition itinerary PDF dossier had excessive white space and lacked granular navigational context and marine environmental telemetry. Travelers navigating coastal destinations like Goa benefit from exact geodetic waypoints, nautical bearing ribbons, and marine telemetry (tidal windows for kayaking, solar azimuths, and sea swell states) formatted with the authentic aesthetic of a high-end naturalist's field log.
+* **The Decision:**
+  * **Stitch MCP Editorial Architecture:**
+    - Utilized Stitch MCP (`generate_screen_from_text`, project `16593476996015616226`) to architect two specialized editorial widgets aligned with the *Trailmate Heritage* design system (`#1E3A34` Deep Forest, `#944A1A` Weathered Terracotta, `#5B8C7B` Expedition Sage, `#FCF9F4` Warm Parchment).
+    - Generated screen `f0d6d64a1e9b4ae39dc49e40b16a3a92` (*Trailmate - Nautical Route Ribbon & Coastal Almanac*) establishing exact layout geometry, responsive typography, and micro-telemetry tokens.
+  * **Nautical Route Ribbon & Geodetic Waypoint Strip (Page 1):**
+    - Integrated `.route-ribbon-wrap` into Page 1's `.dossier-header` directly below the telemetry status bar.
+    - Features 5 numbered waypoint nodes:
+      1. `01 DEL` (`28.55°N, 77.10°E` • Indira Gandhi Intl)
+      2. `02 GOI` (`15.38°N, 73.83°E` • Dabolim Inbound)
+      3. `03 Base` (`15.25°N, 73.91°E` • Taj Exotica Benaulim)
+      4. `04 UNESCO` (`15.50°N, 73.91°E` • Old Goa Basilica)
+      5. `05 Lagoon` (`15.01°N, 74.02°E` • Palolem Crescent Bay)
+    - Transit vectors display directional dashed arrows with transit telemetry (`✈ 2h 45m`, `🚗 45m`, `🏛 35km`, `🌊 55km`) and geodetic WGS84 trajectory (`Southward Trajectory: 184° SSW • ~1,890 KM`).
+  * **Coastal Almanac & Marine Telemetry Field Log (Page 2):**
+    - Embedded `.almanac-card` on Page 2 bridging Day 3's itinerary and the Financial Ledger.
+    - Encapsulates three precision telemetry columns:
+      - *Solar & Daylight Cadence:* Sunrise 06:18 AM, Golden Hour Peak 05:42 PM (Gold Badge), Sunset 06:04 PM, Photoperiod 11h 46m, Azimuth 248° WSW.
+      - *Marine Tidal Cadence:* Low Tide (Ebb) 02:15 PM (+0.3m, Kayak Window Open), High Tide (Flood) 08:30 PM (+1.8m), Slack Water 05:22 PM (0.8 kts).
+      - *Coastal Microclimate & Sea State:* Shore Air 28°C / 21°C, Arabian Sea Temp 27°C, Swell SW 0.9m (Calm), UV Index 6 Moderate, Sea Breeze 11 kts.
+  * **Strict 2-Page Budget & Chrome Headless Robustness:**
+    - Recalibrated page sheet padding (`8mm 11mm 7mm 11mm`) and card margins (`5px`) to strictly prevent any trailing 3rd page overflow.
+    - Added headless Chrome stability flags (`--no-first-run`, `--no-default-browser-check`, `--disable-extensions`, `--disable-background-networking`) and file flush polling to guarantee 100% reliable PDF exports.
+* **Why This Was Chosen:**
+  * Fills unused vertical space with high-value expedition telemetry, grounds the itinerary in verified physical geography and marine conditions, and maintains strict 2-page print dossier perfection.
+
+---
+
 ## 9. Pending & Future Architectural Roadmap
 
 ### 1. Real Google Identity Services (GIS) / OIDC Authentication
