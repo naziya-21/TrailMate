@@ -20,6 +20,7 @@ import chatStreamRoutes from './routes/chat-stream.js';
 import flightRoutes     from './routes/flights.js';
 import placeRoutes      from './routes/places.js';
 import weatherRoutes    from './routes/weather.js';
+import exportRoutes     from './routes/export.js';
 import {
   authLimiter,
   chatLimiter,
@@ -84,6 +85,7 @@ app.use('/api/chat',        chatLimiter, chatRoutes);
 app.use('/api/flights',     flightLimiter, flightRoutes);
 app.use('/api/places',      placesLimiter, placeRoutes);
 app.use('/api/weather',     weatherRoutes);
+app.use('/api/export',      exportRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

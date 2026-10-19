@@ -4,7 +4,12 @@
 
 import { store } from '../store/state.js';
 import { ItineraryDay } from './ItineraryDay.js';
-import { downloadIcsCalendar, getGoogleMapsDirectionsUrl, getGoogleCalendarWebUrl } from '../utils/exportUtils.js';
+import {
+  downloadIcsCalendar,
+  downloadItineraryPdf,
+  getGoogleMapsDirectionsUrl,
+  getGoogleCalendarWebUrl
+} from '../utils/exportUtils.js';
 import { getDestinationHeaderArt } from './HeaderDoodlesData.js';
 
 function esc(str) {
@@ -222,12 +227,31 @@ export class ItineraryPanel {
         </div>
       `;
 
-      exportSection.querySelector('#btnItineraryDownloadPdf')?.addEventListener('click', () => {
-        window.print();
-        store.pushMessage({
-          role: 'bot',
-          text: '📄 **Print / PDF export opened!** You can save this complete itinerary to PDF or print.',
-        });
+      exportSection.querySelector('#btnItineraryDownloadPdf')?.addEventListener('click', async () => {
+        const btn = exportSection.querySelector('#btnItineraryDownloadPdf');
+        const origHtml = btn.innerHTML;
+        try {
+          btn.disabled = true;
+          btn.classList.add('opacity-75', 'cursor-wait');
+          btn.innerHTML = `
+            <span class="material-symbols-outlined text-sm animate-spin text-secondary">progress_activity</span>
+            <span>Downloading...</span>
+          `;
+          const result = await downloadItineraryPdf(trip, itinerary);
+          if (result.success) {
+            store.pushMessage({
+              role: 'bot',
+              text: '📄 **Expedition Dossier PDF downloaded!** Your high-resolution 2-page itinerary is ready in your Downloads folder.',
+            });
+          }
+        } catch (err) {
+          console.warn('[ItineraryPanel] PDF download failed, falling back to print:', err);
+          window.print();
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove('opacity-75', 'cursor-wait');
+          btn.innerHTML = origHtml;
+        }
       });
 
       exportSection.querySelector('#btnItineraryExportIcs')?.addEventListener('click', () => {

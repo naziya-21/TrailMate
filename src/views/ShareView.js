@@ -5,6 +5,7 @@
 import {
   formatItineraryMarkdown,
   downloadIcsCalendar,
+  downloadItineraryPdf,
   getGoogleMapsDirectionsUrl,
   getGoogleCalendarWebUrl,
 } from '../utils/exportUtils.js';
@@ -12,6 +13,7 @@ import {
 export {
   formatItineraryMarkdown,
   downloadIcsCalendar,
+  downloadItineraryPdf,
   getGoogleMapsDirectionsUrl,
   getGoogleCalendarWebUrl,
 };
@@ -76,6 +78,17 @@ export function renderShareView(container, { switchView, store }) {
         <span class="material-symbols-outlined text-neutral-700 text-lg group-hover:translate-x-0.5 transition-transform">event</span>
       </a>
 
+      <button id="btnDownloadPdfDossier" class="w-full p-3.5 tactile-inset-panel hover:bg-white text-left flex items-center justify-between transition-colors cursor-pointer group">
+        <div>
+          <h5 class="font-bold text-xs text-neutral-900 flex items-center gap-1.5">
+            <span>📄 Download PDF Travel Dossier</span>
+            <span class="text-[9.5px] font-mono bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-semibold">2-Page Editorial</span>
+          </h5>
+          <p class="text-[10px] text-neutral-600">High-DPI archival booklet with authentic photos, stamps, and budget ledger</p>
+        </div>
+        <span class="material-symbols-outlined text-neutral-700 text-lg group-hover:translate-x-0.5 transition-transform">picture_as_pdf</span>
+      </button>
+
       <button id="btnDownloadIcs" class="w-full p-3.5 tactile-inset-panel hover:bg-white text-left flex items-center justify-between transition-colors cursor-pointer group">
         <div>
           <h5 class="font-bold text-xs text-neutral-900">Download Calendar (.ics)</h5>
@@ -117,6 +130,24 @@ export function renderShareView(container, { switchView, store }) {
     await navigator.clipboard.writeText(shortSummary);
     switchView('chat');
     store.pushMessage({ role: 'bot', text: '💬 **WhatsApp trip summary copied!**' });
+  });
+
+  document.getElementById('btnDownloadPdfDossier')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btnDownloadPdfDossier');
+    const origHtml = btn.innerHTML;
+    try {
+      btn.classList.add('opacity-75', 'cursor-wait');
+      const result = await downloadItineraryPdf(trip, itinerary);
+      if (result.success) {
+        switchView('chat');
+        store.pushMessage({ role: 'bot', text: '📄 **Expedition Dossier PDF downloaded!** Your high-resolution 2-page itinerary is ready in your Downloads folder.' });
+      }
+    } catch {
+      window.print();
+    } finally {
+      btn.classList.remove('opacity-75', 'cursor-wait');
+      btn.innerHTML = origHtml;
+    }
   });
 
   document.getElementById('btnDownloadIcs')?.addEventListener('click', () => {

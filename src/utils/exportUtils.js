@@ -183,3 +183,42 @@ export function getGoogleCalendarWebUrl(trip = {}, itinerary = {}) {
 
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${encodeURIComponent(dest)}&dates=${dates}`;
 }
+
+/**
+ * Compiles and downloads an archival 2-page editorial PDF travel dossier
+ * with Stitch Heritage typography, authentic photography, stamps & wax seals.
+ */
+export async function downloadItineraryPdf(trip = {}, itinerary = {}) {
+  const dest = trip.destination || 'Expedition';
+  const destSlug = dest.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  try {
+    const res = await fetch('/api/export/pdf', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ trip, itinerary }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Server returned status ${res.status}`);
+    }
+
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = `${destSlug}-expedition-itinerary.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    return { success: true, method: 'download' };
+  } catch (err) {
+    console.warn('[exportUtils] Direct PDF download failed, triggering window.print():', err);
+    window.print();
+    return { success: false, method: 'print', error: err.message };
+  }
+}
+
