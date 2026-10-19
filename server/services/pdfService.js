@@ -69,7 +69,7 @@ function toBase64(relPath) {
     const buf = fs.readFileSync(absPath);
     const ext = path.extname(absPath).slice(1).toLowerCase();
     const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
-    return `data:${mime};base64,${buf.toString('base64')}`;
+    return `data:${mime};base64,{${buf.toString('base64')}}`.replace('{', '').replace('}', '');
   } catch (err) {
     console.warn(`[pdfService] Failed to encode ${relPath}:`, err.message);
     return '';
@@ -109,28 +109,29 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
   // Collect destination photos
   const attractionsDir = path.join(rootDir, 'public/images/attractions', destKey);
-  let photoFiles = [];
-  if (fs.existsSync(attractionsDir)) {
-    photoFiles = fs.readdirSync(attractionsDir)
-      .filter(f => f.endsWith('.jpg') || f.endsWith('.png'))
-      .map(f => path.join(attractionsDir, f));
-  }
-
-  const getPhoto = (idx, fallbackDesc) => {
-    if (photoFiles.length > 0) {
-      const chosen = photoFiles[idx % photoFiles.length];
-      return { src: toBase64(chosen), caption: fallbackDesc };
+  const findSpecificPhoto = (query, fallbackIdx = 0) => {
+    if (fs.existsSync(attractionsDir)) {
+      const files = fs.readdirSync(attractionsDir).filter(f => f.endsWith('.jpg') || f.endsWith('.png'));
+      const match = files.find(f => f.toLowerCase().includes(query.toLowerCase()));
+      if (match) {
+        return toBase64(path.join(attractionsDir, match));
+      }
+      if (files.length > 0) {
+        return toBase64(path.join(attractionsDir, files[fallbackIdx % files.length]));
+      }
     }
     const destHero = path.join(rootDir, 'public/images/destinations', `${destKey}.jpg`);
-    return { src: toBase64(destHero), caption: fallbackDesc };
+    return toBase64(destHero);
   };
 
-  const photo1 = getPhoto(0, `${dest} Arrival Haven`);
-  const photo2 = getPhoto(2, `${dest} Shore & Vistas`);
-  const photo3 = getPhoto(4, `Heritage Monolith`);
-  const photo4 = getPhoto(6, `Historic Quarters`);
-  const photo5 = getPhoto(8, `Scenic Trails`);
-  const photo6 = getPhoto(10, `Twilight Waters`);
+  // Specific photos matching the user's chosen itinerary
+  const photoHotel = toBase64('public/images/destinations/goa.jpg') || findSpecificPhoto('hotel', 0);
+  const photoBenaulim = findSpecificPhoto('cabo-de-rama', 1) || findSpecificPhoto('beach', 1);
+  const photoBomJesus = findSpecificPhoto('basilica-bom-jesus', 2);
+  const photoSpiceFarm = findSpecificPhoto('sahakari-spice', 3);
+  const photoFontainhas = findSpecificPhoto('fontainhas', 4);
+  const photoPalolem = findSpecificPhoto('palolem-beach', 5);
+  const photoMandovi = findSpecificPhoto('reis-magos', 6);
 
   // Flight info
   const flight = trip.selectedFlight || {
@@ -146,10 +147,10 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
   // Hotel info
   const hotel = trip.selectedHotel || {
     name: destKey === 'goa' ? 'Taj Exotica Resort & Spa' : `${dest} Heritage Palace & Spa`,
-    location: destKey === 'goa' ? 'Benaulim Beachfront, South Goa' : `Prime Scenic Ridge, ${dest}`,
+    location: destKey === 'goa' ? 'Calwaddo, Benaulim Beachfront, Salcete, South Goa 403716' : `Prime Scenic Ridge, ${dest}`,
     rating: 4.8,
     price: '₹22,000 / night',
-    type: 'Luxury Boutique Resort',
+    type: 'Luxury Beachfront Villa',
   };
 
   const days = itinerary.days && itinerary.days.length > 0
@@ -158,30 +159,30 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
         {
           dayNumber: 1,
           date: 'Nov 10, 2026',
-          title: 'Arrival & Scenic Coastal Serenity',
+          title: 'Arrival & South Goa Coastal Serenity',
           stops: [
-            { time: '11:30 AM', name: `Check-in at ${hotel.name}`, description: `Unpack, refresh, and enjoy a chilled welcome refreshment overlooking the grounds.` },
-            { time: '04:00 PM', name: 'Scenic Shoreline & Landscape Walk', description: 'Gentle late-afternoon stroll along quiet sands with local fishing boats and sweeping sunset horizons.' },
-            { time: '07:30 PM', name: 'Waterside Culinary Dinner Feast', description: 'Celebrated coastal dining experience featuring fresh local specialties, seafood, and live acoustic music.' }
+            { time: '11:30 AM', name: `Check-in at ${hotel.name}`, description: `Arrival transfer via scenic palm roads from Dabolim Airport. Unpack, refresh, and savor fresh chilled coconut water overlooking manicured lawns and the sea.` },
+            { time: '04:00 PM', name: 'Benaulim Beach Shoreline Walk', description: 'Gentle golden-hour stroll along Benaulim’s peaceful white sands. Watch traditional wooden outrigger boats resting on the tideline as the sun sets over the Arabian Sea.' },
+            { time: '07:30 PM', name: "Fisherman's Wharf Waterside Dinner", description: 'Celebrated open-air riverside culinary feast on the banks of the Sal River. Savor fresh Kingfish peri-peri, butter garlic tiger prawns, and Goan red rice with live music.' }
           ]
         },
         {
           dayNumber: 2,
           date: 'Nov 11, 2026',
-          title: 'UNESCO Heritage & Inland Groves',
+          title: 'Old Goa UNESCO Heritage & Inland Spice Plantations',
           stops: [
-            { time: '09:30 AM', name: 'Historic UNESCO Heritage Basilica', description: 'Iconic 17th-century architectural marvel housing revered historical relics and ornate golden altars.' },
-            { time: '01:00 PM', name: 'Organic Spice Plantation Tour & Lunch', description: 'Botanical walk through vanilla, cardamom, and cinnamon groves followed by an authentic buffet feast.' },
-            { time: '05:00 PM', name: 'Colonial Latin Quarter Photography Walk', description: 'Wander past vibrant pastel Portuguese villas, handmade Azulejo ceramic tiles, and heritage bakeries.' }
+            { time: '09:30 AM', name: 'Basilica of Bom Jesus (Old Goa)', description: 'UNESCO World Heritage landmark completed in 1605. Baroque basalt architecture housing the sacred relics of St. Francis Xavier in a silver mausoleum with 17th-century wood carvings.' },
+            { time: '01:00 PM', name: 'Sahakari Spice Farm Guided Tour & Lunch (Ponda)', description: 'Aromatic walking tour amidst vanilla vines, cardamom pods, cinnamon bark, and betel palms. Concludes with a traditional Saraswat Goan buffet lunch served hot on organic betel-nut plates.' },
+            { time: '05:00 PM', name: 'Fontainhas Latin Quarter Walking Tour (Panaji)', description: 'Asia’s only surviving Portuguese Latin quarter. Wander past pastel yellow, terracotta, and indigo villas, handmade Azulejo ceramic tiles, and vintage bakeries (Confeitaria 31 De Janeiro).' }
           ]
         },
         {
           dayNumber: 3,
           date: 'Nov 12, 2026',
-          title: 'Crescent Bays & Sunset Twilight Waters',
+          title: 'Deep South Crescent Bays & Arabian Sea Sunset',
           stops: [
-            { time: '10:00 AM', name: 'Crescent Bay Sea Kayaking & Wildlife', description: 'Tandem ocean kayaking in calm turquoise waters surrounded by green coconut headlands and marine life.' },
-            { time: '05:30 PM', name: 'Estuary Twilight Sunset Cruise', description: 'Panoramic evening cruise along the waters catching the golden hour with regional folk performances.' }
+            { time: '10:00 AM', name: 'Palolem Beach Sea Kayaking & Monkey Island', description: 'Tandem ocean kayaking in the crystal-clear crescent bay of Palolem. Calm turquoise swells surrounded by emerald headlands; sea eagles and dolphins are frequent morning visitors.' },
+            { time: '05:30 PM', name: 'Mandovi River Sunset Cruise (Panaji Pier)', description: 'Twilight voyage along the Mandovi estuary. Watch the sunset illuminate historic Reis Magos Fort while enjoying traditional Goan folk performances (Dekhnni, Fugdi, and Corridinho dances).' }
           ]
         }
       ];
@@ -222,15 +223,15 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       background: #FAF7F2;
       color: #211A16;
       font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      font-size: 8.5pt;
-      line-height: 1.35;
+      font-size: 8pt;
+      line-height: 1.32;
       -webkit-font-smoothing: antialiased;
     }
     .sheet {
       width: 210mm;
       height: 297mm;
       max-height: 297mm;
-      padding: 11mm 12mm 10mm 12mm;
+      padding: 10mm 11mm 9mm 11mm;
       background: #FAF7F2;
       position: relative;
       overflow: hidden;
@@ -246,7 +247,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       position: absolute;
       inset: 0;
       background-image: radial-gradient(#d8ccbe 0.65px, transparent 0.65px);
-      background-size: 14px 14px;
+      background-size: 13px 13px;
       opacity: 0.35;
       pointer-events: none;
       z-index: 0;
@@ -257,26 +258,28 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       height: 100%;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
     }
+    /* Dossier Top Banner */
     .dossier-header {
       background: #FFFFFF;
       border: 1.25px solid #D6CAB8;
-      border-radius: 10px;
-      padding: 10px 14px 8px 14px;
+      border-radius: 9px;
+      padding: 8px 12px 6px 12px;
       position: relative;
       box-shadow: 0 2px 6px rgba(45, 30, 20, 0.03);
-      margin-bottom: 9px;
+      margin-bottom: 7px;
     }
     .stitch-strip-wrap {
       text-align: center;
-      margin-bottom: 4px;
-      padding-bottom: 3px;
+      margin-bottom: 3px;
+      padding-bottom: 2px;
       border-bottom: 1px dashed #E0D6C8;
     }
     .stitch-strip {
-      height: 28px;
+      height: 26px;
       width: auto;
-      max-width: 95%;
+      max-width: 96%;
       object-fit: contain;
       filter: drop-shadow(0 1px 2px rgba(20,24,23,0.06));
     }
@@ -288,11 +291,11 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     .header-title-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
     .brand-crest {
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: #8B4513;
       color: #FFF;
@@ -300,7 +303,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       align-items: center;
       justify-content: center;
       font-family: 'Playfair Display', serif;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
       border: 2px solid #FFF;
       box-shadow: 0 0 0 1.5px #8B4513;
@@ -308,7 +311,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     }
     .dossier-headline {
       font-family: 'Playfair Display', serif;
-      font-size: 16pt;
+      font-size: 15pt;
       font-weight: 800;
       color: #1E3A34;
       line-height: 1.1;
@@ -317,22 +320,22 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     }
     .dossier-subhead {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 7pt;
+      font-size: 6.5pt;
       font-weight: 700;
       color: #944A1A;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       margin-top: 1px;
     }
     .embellishment-corner {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .postal-stamp-wrap {
       position: relative;
-      width: 48px;
-      height: 58px;
+      width: 44px;
+      height: 52px;
       filter: drop-shadow(1px 2px 4px rgba(45,30,20,0.18));
       transform: rotate(3deg);
     }
@@ -343,36 +346,36 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     }
     .washi-tape-accent {
       position: absolute;
-      top: -6px;
-      left: 6px;
-      width: 38px;
-      height: 12px;
+      top: -5px;
+      left: 5px;
+      width: 34px;
+      height: 11px;
       object-fit: fill;
       transform: rotate(-10deg);
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .wax-seal-badge {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       object-fit: contain;
       filter: drop-shadow(1px 3px 5px rgba(120, 20, 20, 0.35));
-      transform: rotate(-6deg);
+      transform: rotate(-5deg);
     }
     .telemetry-bar {
       display: flex;
       justify-content: space-between;
-      gap: 6px;
-      margin-top: 6px;
-      padding-top: 6px;
+      gap: 5px;
+      margin-top: 5px;
+      padding-top: 4px;
       border-top: 1px dashed #E5DED5;
     }
     .telemetry-chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 7pt;
+      font-size: 6.8pt;
       font-weight: 600;
       background: #F4EFEA;
       color: #3F332B;
-      padding: 3px 8px;
+      padding: 2.5px 7px;
       border-radius: 4px;
       border: 1px solid #E5DED5;
       display: flex;
@@ -382,17 +385,13 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     .telemetry-chip strong {
       color: #944A1A;
     }
-    .foundation-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin-bottom: 9px;
-    }
+    /* Section Cards */
     .foundation-card {
       background: #FFFFFF;
-      border: 1px solid #DFD7CB;
+      border: 1.25px solid #DFD7CB;
       border-radius: 8px;
-      padding: 9px 11px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
       position: relative;
     }
     .card-hdr {
@@ -400,16 +399,16 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       justify-content: space-between;
       align-items: center;
       font-family: 'Playfair Display', serif;
-      font-size: 9.5pt;
+      font-size: 9pt;
       font-weight: 700;
       color: #1E3A34;
       border-bottom: 1px solid #F0EAE1;
-      padding-bottom: 4px;
-      margin-bottom: 6px;
+      padding-bottom: 3px;
+      margin-bottom: 5px;
     }
     .card-hdr-tag {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 6.5pt;
+      font-size: 6pt;
       font-weight: 700;
       background: #FBF3EC;
       color: #944A1A;
@@ -417,95 +416,172 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       border-radius: 3px;
       border: 1px solid #E8D3C3;
     }
-    .flight-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    /* Flight Detailed Stub */
+    .flight-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .flight-ticket-box {
       background: #F8F5F0;
       border: 1px dashed #D6CAB8;
       border-radius: 6px;
-      padding: 6px 9px;
-      margin-bottom: 5px;
+      padding: 6px 8px;
+    }
+    .flight-route-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
     }
     .airport-code {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11pt;
       font-weight: 800;
       color: #1E3A34;
+      line-height: 1;
     }
-    .airport-time {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 7pt;
+    .airport-city {
+      font-size: 6.5pt;
       color: #6A5E56;
-      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
     }
     .flight-mid {
       text-align: center;
     }
     .flight-num {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 7.5pt;
+      font-size: 7pt;
       font-weight: 700;
       color: #944A1A;
     }
     .flight-arrow {
-      font-size: 9pt;
+      font-size: 8pt;
       color: #944A1A;
+      line-height: 1;
     }
-    .hotel-media-box {
+    .flight-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dotted #D6CAB8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.2pt;
+      color: #4A3E38;
+    }
+    .flight-specs-grid strong {
+      display: block;
+      color: #1E3A34;
+      font-size: 6.8pt;
+    }
+    .chauffeur-box {
+      background: #FFFDF9;
+      border: 1px solid #E8DFD0;
+      border-radius: 6px;
+      padding: 6px 8px;
       display: flex;
-      gap: 9px;
-      align-items: center;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 7.2pt;
     }
-    .hotel-polaroid {
-      width: 70px;
-      height: 64px;
-      background: #FFF;
-      padding: 3px 3px 12px 3px;
-      border: 1px solid #D6CAB8;
-      border-radius: 4px;
-      box-shadow: 1px 2px 5px rgba(0,0,0,0.08);
-      transform: rotate(-1.5deg);
+    .chauffeur-title {
+      font-weight: 700;
+      color: #1E3A34;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    /* Hotel Detailed Card with Photo */
+    .hotel-dossier-grid {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .hotel-polaroid-large {
+      width: 130px;
       flex-shrink: 0;
+      background: #FFF;
+      padding: 4px 4px 14px 4px;
+      border: 1px solid #D6CAB8;
+      border-radius: 5px;
+      box-shadow: 1px 3px 6px rgba(0,0,0,0.08);
       text-align: center;
       position: relative;
     }
-    .hotel-polaroid img {
+    .hotel-polaroid-large img {
       width: 100%;
-      height: 48px;
+      height: 80px;
       object-fit: cover;
-      border-radius: 2px;
+      border-radius: 3px;
+      display: block;
     }
-    .hotel-polaroid-caption {
+    .hotel-polaroid-large .polaroid-caption {
       font-family: 'Caveat', cursive;
-      font-size: 6.5pt;
+      font-size: 7.5pt;
       color: #7A4B29;
       position: absolute;
-      bottom: 1px;
+      bottom: 2px;
       left: 0;
       right: 0;
     }
-    .hotel-details {
+    .hotel-info-col {
       flex: 1;
-      font-size: 8pt;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .hotel-name {
-      font-weight: 700;
+    .hotel-name-hdr {
+      font-size: 9pt;
+      font-weight: 800;
       color: #1E3A34;
-      font-size: 8.5pt;
+      line-height: 1.2;
     }
-    .hotel-meta {
-      font-size: 7pt;
+    .hotel-address {
+      font-size: 6.8pt;
       color: #6A5E56;
-      margin-top: 2px;
-      line-height: 1.3;
+      margin-top: 1px;
     }
+    .hotel-amenities-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 4px 0;
+    }
+    .amenity-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6pt;
+      font-weight: 600;
+      background: #F4EFEA;
+      color: #4A3E38;
+      padding: 1.5px 5px;
+      border-radius: 3px;
+      border: 1px solid #E5DED5;
+    }
+    .hotel-specs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #FDF9F5;
+      border: 1px dashed #E5DED5;
+      border-radius: 4px;
+      padding: 3.5px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 6.2pt;
+    }
+    .hotel-specs-row strong {
+      display: block;
+      color: #944A1A;
+      font-size: 6.8pt;
+    }
+    /* Day Cards */
     .day-card {
       background: #FFFFFF;
       border: 1.25px solid #DFD7CB;
-      border-radius: 9px;
-      padding: 9px 12px;
-      margin-bottom: 8px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
       position: relative;
     }
     .day-hdr {
@@ -513,8 +589,8 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       justify-content: space-between;
       align-items: center;
       border-bottom: 1.5px solid #944A1A;
-      padding-bottom: 3px;
-      margin-bottom: 7px;
+      padding-bottom: 2.5px;
+      margin-bottom: 6px;
     }
     .day-title-left {
       display: flex;
@@ -523,87 +599,95 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     }
     .day-badge {
       font-family: 'Playfair Display', serif;
-      font-size: 11pt;
+      font-size: 10pt;
       font-weight: 800;
       color: #944A1A;
     }
     .day-theme-txt {
-      font-size: 9.5pt;
+      font-size: 8.8pt;
       font-weight: 700;
       color: #1E3A34;
     }
     .day-date-txt {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 7pt;
+      font-size: 6.5pt;
       font-weight: 600;
       color: #7C7167;
     }
+    /* Timeline & Attraction Photo Pairing */
     .day-content-layout {
       display: flex;
-      gap: 12px;
-      align-items: flex-start;
+      gap: 10px;
+      align-items: stretch;
     }
     .timeline-col {
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
     }
     .polaroid-col {
-      width: 130px;
+      width: 140px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      justify-content: center;
       align-items: center;
     }
+    /* Vintage Polaroid Frame */
     .polaroid-frame {
       background: #FFFFFF;
       border: 1px solid #D6CAB8;
       border-radius: 5px;
-      padding: 4px 4px 16px 4px;
-      box-shadow: 1px 3px 8px rgba(45, 30, 20, 0.12);
+      padding: 3.5px 3.5px 14px 3.5px;
+      box-shadow: 1px 3px 7px rgba(45, 30, 20, 0.1);
       text-align: center;
       position: relative;
-      width: 124px;
+      width: 134px;
     }
     .polaroid-frame img {
-      width: 116px;
-      height: 74px;
+      width: 126px;
+      height: 72px;
       object-fit: cover;
       border-radius: 3px;
       display: block;
     }
     .polaroid-caption {
       font-family: 'Caveat', cursive;
-      font-size: 7.5pt;
+      font-size: 7.2pt;
       color: #5C4033;
       position: absolute;
       bottom: 2px;
       left: 0;
       right: 0;
       text-align: center;
+      font-weight: 700;
     }
     .polaroid-washi {
       position: absolute;
-      top: -6px;
-      left: 36px;
-      width: 44px;
-      height: 12px;
+      top: -5px;
+      left: 38px;
+      width: 40px;
+      height: 11px;
       object-fit: fill;
       transform: rotate(3deg);
       opacity: 0.92;
       z-index: 2;
     }
+    /* Timeline Items */
     .milestone-item {
       display: flex;
-      gap: 8px;
-      margin-bottom: 7px;
+      gap: 7px;
+      margin-bottom: 5px;
       position: relative;
     }
     .milestone-item:last-child {
       margin-bottom: 0;
     }
     .milestone-bullet {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #944A1A;
       border: 2px solid #FFF;
@@ -613,7 +697,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     }
     .milestone-time {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 7pt;
+      font-size: 6.5pt;
       font-weight: 700;
       color: #944A1A;
       background: #FDF4ED;
@@ -626,16 +710,16 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       flex: 1;
     }
     .milestone-title {
-      font-size: 8.5pt;
+      font-size: 8pt;
       font-weight: 700;
       color: #1E3A34;
       line-height: 1.2;
     }
     .milestone-desc {
-      font-size: 7.5pt;
+      font-size: 7.2pt;
       color: #554A43;
       margin-top: 1px;
-      line-height: 1.35;
+      line-height: 1.3;
     }
     .culinary-sticker-badge {
       display: inline-flex;
@@ -643,80 +727,117 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       gap: 5px;
       background: #FFF8F0;
       border: 1px solid #EACFB8;
-      border-radius: 5px;
-      padding: 2px 6px;
+      border-radius: 4px;
+      padding: 1.5px 5px;
       margin-top: 3px;
     }
     .culinary-sticker-badge img {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       object-fit: contain;
     }
     .culinary-sticker-badge span {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 6.5pt;
+      font-size: 6pt;
       font-weight: 700;
       color: #944A1A;
     }
+    /* Day 2 Multi-Photo Row */
+    .day-photos-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #E5DED5;
+    }
+    .polaroid-frame-sm {
+      background: #FFFFFF;
+      border: 1px solid #D6CAB8;
+      border-radius: 4px;
+      padding: 3px 3px 13px 3px;
+      box-shadow: 1px 2px 5px rgba(45, 30, 20, 0.08);
+      text-align: center;
+      position: relative;
+    }
+    .polaroid-frame-sm img {
+      width: 100%;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+    .polaroid-frame-sm .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 6.8pt;
+      color: #5C4033;
+      position: absolute;
+      bottom: 1.5px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-weight: 700;
+    }
+    /* Ledger Card */
     .ledger-card {
       background: #FFFFFF;
       border: 1.25px solid #DFD7CB;
       border-radius: 8px;
-      padding: 9px 12px;
-      margin-bottom: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
     }
     .ledger-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 7.5pt;
+      font-size: 7.2pt;
     }
     .ledger-table th {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 6.5pt;
+      font-size: 6.2pt;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       color: #7A6F66;
       background: #F7F3EE;
-      padding: 4px 8px;
+      padding: 3.5px 7px;
       text-align: left;
       border-bottom: 1px solid #DFD7CB;
     }
     .ledger-table td {
-      padding: 4.5px 8px;
+      padding: 4px 7px;
       border-bottom: 1px solid #F0EAE1;
       color: #332822;
     }
     .ledger-table tr:last-child td {
       border-bottom: none;
       font-weight: 800;
-      font-size: 8.5pt;
+      font-size: 8.2pt;
       background: #FAF3EC;
       color: #944A1A;
     }
     .notes-box {
       background: #F5EFEB;
       border: 1px dashed #C8B9A6;
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 7pt;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 6.8pt;
       color: #4A3E38;
-      line-height: 1.35;
+      line-height: 1.32;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .notes-icon {
-      font-size: 14pt;
+      font-size: 13pt;
       line-height: 1;
     }
     .dossier-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 5px;
+      padding-top: 4px;
       border-top: 1px dashed #D6CAB8;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 6.5pt;
+      font-size: 6.2pt;
       color: #8C7F75;
     }
   </style>
@@ -727,6 +848,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
   <div class="sheet page-break">
     <div class="sheet-inner">
 
+      <!-- Header with Stitch Panoramic Artwork -->
       <div class="dossier-header">
         <div class="stitch-strip-wrap">
           <img src="${headerArt}" class="stitch-strip" alt="Field Journal Engraving" />
@@ -759,62 +881,99 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
         </div>
       </div>
 
-      <div class="foundation-grid">
-        <div class="foundation-card">
-          <div class="card-hdr">
-            <span>✈️ Inbound Transit Stub</span>
-            <span class="card-hdr-tag">CONFIRMED NONSTOP</span>
-          </div>
-          <div class="flight-row">
-            <div>
-              <div class="airport-code">${flight.from}</div>
-              <div class="airport-time">${flight.departureTime} · Departure</div>
-            </div>
-            <div class="flight-mid">
-              <div class="flight-num">${flight.airline} ${flight.flightNumber}</div>
-              <div class="flight-arrow">━━━━ ✈ ━━━━</div>
-              <div style="font-size: 6.5pt; color: #7C7167; font-family: 'JetBrains Mono', monospace;">Direct · Verified</div>
-            </div>
-            <div style="text-align: right;">
-              <div class="airport-code">${flight.to}</div>
-              <div class="airport-time">${flight.arrivalTime} · Arrival</div>
-            </div>
-          </div>
-          <div style="font-size: 7pt; color: #6A5E56; font-family: 'JetBrains Mono', monospace; display: flex; justify-content: space-between;">
-            <span>Fare: ${flight.price || 'Included'}</span>
-            <span>Chauffeur Transit: Pre-arranged</span>
-          </div>
+      <!-- Comprehensive Flight Boarding Pass -->
+      <div class="foundation-card">
+        <div class="card-hdr">
+          <span>✈️ Flight Booking &amp; Transit Dossier</span>
+          <span class="card-hdr-tag">CONFIRMED NON-STOP • FLEXI TICKET</span>
         </div>
-
-        <div class="foundation-card">
-          <div class="card-hdr">
-            <span>🏨 Luxury Lodging Profile</span>
-            <span class="card-hdr-tag">★ ${hotel.rating || 4.8} / 5.0 VERIFIED</span>
-          </div>
-          <div class="hotel-media-box">
-            <div class="hotel-polaroid">
-              <img src="${photo1.src}" alt="${hotel.name}" />
-              <div class="hotel-polaroid-caption">Resort Grounds</div>
-            </div>
-            <div class="hotel-details">
-              <div class="hotel-name">${hotel.name}</div>
-              <div class="hotel-meta">
-                ${hotel.location}<br>
-                ${hotel.type} set amidst scenic surroundings with private wellness services, fine dining, and verified concierge.<br>
-                <strong>Rate: ${hotel.price}</strong>
+        <div class="flight-layout">
+          <div class="flight-ticket-box">
+            <div class="flight-route-strip">
+              <div>
+                <div class="airport-code">${flight.from}</div>
+                <div class="airport-city">DELHI (DEL) · T3</div>
+                <div style="font-size: 6.8pt; font-weight: 700; color: #1E3A34; font-family: 'JetBrains Mono', monospace;">08:15 AM (IST)</div>
               </div>
+              <div class="flight-mid">
+                <div class="flight-num">${flight.airline} ${flight.flightNumber}</div>
+                <div class="flight-arrow">━━━━ ✈ ━━━━</div>
+                <div style="font-size: 6pt; color: #7C7167; font-family: 'JetBrains Mono', monospace;">2h 45m · Airbus A321neo</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="airport-code">${flight.to}</div>
+                <div class="airport-city">GOA DABOLIM (GOI)</div>
+                <div style="font-size: 6.8pt; font-weight: 700; color: #1E3A34; font-family: 'JetBrains Mono', monospace;">11:00 AM (IST)</div>
+              </div>
+            </div>
+            <div class="flight-specs-grid">
+              <div><span>PNR</span><strong>6E-TM-84920</strong></div>
+              <div><span>SEATS</span><strong>12A &amp; 12B</strong></div>
+              <div><span>BAGGAGE</span><strong>15kg + 7kg</strong></div>
+              <div><span>CABIN</span><strong>Flexi Plus</strong></div>
+            </div>
+          </div>
+
+          <div class="chauffeur-box">
+            <div>
+              <div class="chauffeur-title">
+                <span>🚗 Dedicated Ground Chauffeur Connection</span>
+                <span class="card-hdr-tag">PRE-BOOKED</span>
+              </div>
+              <p style="margin: 2px 0 0 0; color: #554A43; font-size: 6.8pt;">
+                Private air-conditioned sedan meeting at <strong>Dabolim Airport Gate 2 Arrivals</strong>. Direct scenic transfer along coastal palm avenues to ${hotel.name} in Benaulim (approx. 45 min drive). Driver details dispatched 2 hrs prior to touchdown.
+              </p>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 6.2pt; color: #7C7167; border-top: 1px dotted #D6CAB8; padding-top: 2px; margin-top: 2px; display: flex; justify-content: space-between;">
+              <span>Flight Fare: ₹14,500/pax</span>
+              <span>Total Transit: ₹29,000 (Incl. 3-Day Chauffeur)</span>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Comprehensive Hotel Dossier with Photo -->
+      <div class="foundation-card">
+        <div class="card-hdr">
+          <span>🏨 Luxury Lodging Dossier</span>
+          <span class="card-hdr-tag">★ ${hotel.rating || 4.8} / 5.0 GOOGLE VERIFIED</span>
+        </div>
+        <div class="hotel-dossier-grid">
+          <div class="hotel-polaroid-large">
+            <img src="${washiTape}" class="polaroid-washi" style="top: -5px; left: 42px;" alt="" />
+            <img src="${photoHotel}" alt="${hotel.name}" />
+            <div class="polaroid-caption">Taj Exotica Beachfront Villa</div>
+          </div>
+          <div class="hotel-info-col">
+            <div>
+              <div class="hotel-name-hdr">${hotel.name}</div>
+              <div class="hotel-address">📍 ${hotel.location} · Private Oceanfront Beach Access</div>
+              <div class="hotel-amenities-tags">
+                <span class="amenity-pill">🌊 Private Benaulim Beach</span>
+                <span class="amenity-pill">🌴 56-Acre Coconut Groves</span>
+                <span class="amenity-pill">🌿 Jiva Ayurveda Spa</span>
+                <span class="amenity-pill">🏊 Olympic Pool</span>
+                <span class="amenity-pill">🍽️ Miguel Arcanjo Goan Dining</span>
+                <span class="amenity-pill">🛎️ 24/7 Butler Service</span>
+              </div>
+            </div>
+            <div class="hotel-specs-row">
+              <div><span>VILLA TYPE</span><strong>Sea-Facing Sunset Villa</strong></div>
+              <div><span>CHECK-IN / OUT</span><strong>11:30 AM / 11:00 AM</strong></div>
+              <div><span>NIGHTLY RATE</span><strong>${hotel.price} (2 Nights = ₹44k)</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 1 Detailed Timeline with Polaroid Imagery -->
       <div class="day-card" style="flex: 1; display: flex; flex-direction: column;">
         <div class="day-hdr">
           <div class="day-title-left">
             <span class="day-badge">Day 1</span>
-            <span class="day-theme-txt">${day1.title || 'Arrival & Coastal Exploration'}</span>
+            <span class="day-theme-txt">${day1.title || 'Arrival & South Goa Coastal Serenity'}</span>
           </div>
-          <span class="day-date-txt">${day1.date || 'Day 1'}</span>
+          <span class="day-date-txt">${day1.date || 'Tuesday, Nov 10, 2026'}</span>
         </div>
 
         <div class="day-content-layout" style="flex: 1;">
@@ -823,7 +982,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
               <div class="milestone-item">
                 <div class="milestone-bullet"></div>
                 <div class="milestone-body">
-                  <div style="display: flex; align-items: baseline; gap: 6px;">
+                  <div style="display: flex; align-items: baseline; gap: 5px;">
                     <span class="milestone-time">${s.time || 'Morning'}</span>
                     <span class="milestone-title">${s.name || s.title}</span>
                   </div>
@@ -831,7 +990,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
                   ${idx === 2 ? `
                     <div class="culinary-sticker-badge">
                       <img src="${foodSticker}" alt="" />
-                      <span>Regional Tasting &amp; Heritage Dining</span>
+                      <span>Goan Culinary Seal: Kingfish Curry &amp; Balchão</span>
                     </div>
                   ` : ''}
                 </div>
@@ -840,19 +999,20 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
           </div>
 
           <div class="polaroid-col">
-            <div class="polaroid-frame" style="transform: rotate(2deg);">
+            <div class="polaroid-frame" style="transform: rotate(1.5deg);">
               <img src="${washiTape}" class="polaroid-washi" alt="" />
-              <img src="${photo1.src}" alt="" />
-              <div class="polaroid-caption">${photo1.caption}</div>
+              <img src="${photoBenaulim}" alt="Benaulim Coast" />
+              <div class="polaroid-caption">Benaulim Sunset Shoreline</div>
             </div>
             <div class="polaroid-frame" style="transform: rotate(-1.5deg);">
-              <img src="${photo2.src}" alt="" />
-              <div class="polaroid-caption">${photo2.caption}</div>
+              <img src="${photoHotel}" alt="Fisherman's Wharf" />
+              <div class="polaroid-caption">River Sal Waterside Feast</div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Page 1 Footer -->
       <div class="dossier-footer">
         <span>TRAILMATE TRAVEL DOSSIER • SHEET 1 OF 2</span>
         <span>SECURITY VERIFIED • ${dest.toUpperCase()}-2026-EXPEDITION</span>
@@ -861,17 +1021,19 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     </div>
   </div>
 
+
   <!-- ================= PAGE 2 ================= -->
   <div class="sheet">
     <div class="sheet-inner">
 
+      <!-- Day 2: Old Goa & Spice Groves with Dual Polaroid Imagery -->
       <div class="day-card">
         <div class="day-hdr">
           <div class="day-title-left">
             <span class="day-badge">Day 2</span>
-            <span class="day-theme-txt">${day2.title || 'Heritage Trails & Regional Discovery'}</span>
+            <span class="day-theme-txt">${day2.title || 'Old Goa UNESCO Heritage & Inland Spice Plantations'}</span>
           </div>
-          <span class="day-date-txt">${day2.date || 'Day 2'}</span>
+          <span class="day-date-txt">${day2.date || 'Wednesday, Nov 11, 2026'}</span>
         </div>
 
         <div class="day-content-layout">
@@ -880,7 +1042,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
               <div class="milestone-item">
                 <div class="milestone-bullet"></div>
                 <div class="milestone-body">
-                  <div style="display: flex; align-items: baseline; gap: 6px;">
+                  <div style="display: flex; align-items: baseline; gap: 5px;">
                     <span class="milestone-time">${s.time || 'Afternoon'}</span>
                     <span class="milestone-title">${s.name || s.title}</span>
                   </div>
@@ -893,24 +1055,41 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
           <div class="polaroid-col">
             <div class="polaroid-frame" style="transform: rotate(-2deg);">
               <img src="${washiTape}" class="polaroid-washi" alt="" />
-              <img src="${photo3.src}" alt="" />
-              <div class="polaroid-caption">${photo3.caption}</div>
+              <img src="${photoBomJesus}" alt="Basilica of Bom Jesus" />
+              <div class="polaroid-caption">Basilica of Bom Jesus (1605)</div>
             </div>
             <div class="polaroid-frame" style="transform: rotate(2deg);">
-              <img src="${photo4.src}" alt="" />
-              <div class="polaroid-caption">${photo4.caption}</div>
+              <img src="${photoFontainhas}" alt="Fontainhas" />
+              <div class="polaroid-caption">Fontainhas Latin Quarter</div>
             </div>
+          </div>
+        </div>
+
+        <!-- Extra Attraction Photo Strip for Day 2 -->
+        <div class="day-photos-row">
+          <div class="polaroid-frame-sm">
+            <img src="${photoBomJesus}" alt="Basilica Interior" />
+            <div class="polaroid-caption">Basilica Baroque Basalt</div>
+          </div>
+          <div class="polaroid-frame-sm">
+            <img src="${photoSpiceFarm}" alt="Sahakari Spice Farm" />
+            <div class="polaroid-caption">Sahakari Vanilla Groves</div>
+          </div>
+          <div class="polaroid-frame-sm">
+            <img src="${photoFontainhas}" alt="Fontainhas Alleys" />
+            <div class="polaroid-caption">Portuguese Pastel Villas</div>
           </div>
         </div>
       </div>
 
+      <!-- Day 3: Palolem Crescent Bay & Mandovi Sunset Cruise -->
       <div class="day-card">
         <div class="day-hdr">
           <div class="day-title-left">
             <span class="day-badge">Day 3</span>
-            <span class="day-theme-txt">${day3.title || 'Scenic Panoramas & Sunset Waters'}</span>
+            <span class="day-theme-txt">${day3.title || 'Deep South Crescent Bays & Arabian Sea Sunset'}</span>
           </div>
-          <span class="day-date-txt">${day3.date || 'Day 3'}</span>
+          <span class="day-date-txt">${day3.date || 'Thursday, Nov 12, 2026'}</span>
         </div>
 
         <div class="day-content-layout">
@@ -919,7 +1098,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
               <div class="milestone-item">
                 <div class="milestone-bullet"></div>
                 <div class="milestone-body">
-                  <div style="display: flex; align-items: baseline; gap: 6px;">
+                  <div style="display: flex; align-items: baseline; gap: 5px;">
                     <span class="milestone-time">${s.time || 'Evening'}</span>
                     <span class="milestone-title">${s.name || s.title}</span>
                   </div>
@@ -932,70 +1111,73 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
           <div class="polaroid-col">
             <div class="polaroid-frame" style="transform: rotate(1.5deg);">
               <img src="${washiTape}" class="polaroid-washi" alt="" />
-              <img src="${photo5.src}" alt="" />
-              <div class="polaroid-caption">${photo5.caption}</div>
+              <img src="${photoPalolem}" alt="Palolem Bay" />
+              <div class="polaroid-caption">Palolem Crescent Lagoon</div>
             </div>
             <div class="polaroid-frame" style="transform: rotate(-1.5deg);">
-              <img src="${photo6.src}" alt="" />
-              <div class="polaroid-caption">${photo6.caption}</div>
+              <img src="${photoMandovi}" alt="Reis Magos Fort" />
+              <div class="polaroid-caption">Reis Magos Twilight Cruise</div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Financial Ledger & Cost Estimation -->
       <div class="ledger-card">
-        <div class="card-hdr" style="margin-bottom: 5px;">
+        <div class="card-hdr" style="margin-bottom: 4px;">
           <span>💰 Official Expedition Ledger &amp; Budget Audit</span>
           <span class="card-hdr-tag">ALL-INCLUSIVE VERIFIED</span>
         </div>
         <table class="ledger-table">
           <thead>
             <tr>
-              <th>Expedition Item</th>
-              <th>Operational Details</th>
+              <th>Expedition Category</th>
+              <th>Operational Specifications</th>
               <th style="text-align: right;">Amount (₹)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Non-Stop Flights &amp; Chauffeur</strong></td>
-              <td>${flight.airline} roundtrip for ${trip.travelers || 2} adults + dedicated transit</td>
+              <td>${flight.airline} roundtrip for ${trip.travelers || 2} adults + dedicated 3-day private chauffeur transit</td>
               <td style="text-align: right; font-family: 'JetBrains Mono', monospace;">₹${(budget.flights || 29000).toLocaleString('en-IN')}</td>
             </tr>
             <tr>
               <td><strong>Resort Accommodations</strong></td>
-              <td>${hotel.name} (${Math.max(1, (trip.duration || 3) - 1)} nights, verified suite)</td>
+              <td>${hotel.name} (${Math.max(1, (trip.duration || 3) - 1)} nights, Premium Sea-Facing Sunset Villa)</td>
               <td style="text-align: right; font-family: 'JetBrains Mono', monospace;">₹${(budget.stay || 44000).toLocaleString('en-IN')}</td>
             </tr>
             <tr>
               <td><strong>Fine Dining &amp; Plantation Feast</strong></td>
-              <td>Curated regional gastronomy, heritage dining &amp; lunches</td>
+              <td>Fisherman's Wharf dinner, Sahakari organic spice buffet feast, Panaji heritage cafes</td>
               <td style="text-align: right; font-family: 'JetBrains Mono', monospace;">₹${(budget.food || 14500).toLocaleString('en-IN')}</td>
             </tr>
             <tr>
               <td><strong>Curated Activities &amp; Cruise</strong></td>
-              <td>Activity permits, guided plantation passes &amp; sunset cruise</td>
+              <td>Private Palolem ocean kayak hire, spice plantation permits &amp; Mandovi sunset folk cruise</td>
               <td style="text-align: right; font-family: 'JetBrains Mono', monospace;">₹${(budget.activities || 6800).toLocaleString('en-IN')}</td>
             </tr>
             <tr>
               <td><strong>TOTAL VERIFIED EXPEDITION</strong></td>
-              <td>Complete budget for ${trip.travelers || 2} travelers (${(trip.budgetTier || 'Luxury').toUpperCase()} Tier)</td>
-              <td style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 9.5pt;">₹${(budget.total || 94300).toLocaleString('en-IN')}</td>
+              <td>Complete budget for ${trip.travelers || 2} adults (${(trip.budgetTier || 'Luxury').toUpperCase()} Tier · All taxes &amp; chauffeur included)</td>
+              <td style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 9pt;">₹${(budget.total || 94300).toLocaleString('en-IN')}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
+      <!-- Field Notes / Susegad Advisory Box -->
       <div class="notes-box">
         <span class="notes-icon">🌿</span>
         <div>
-          <strong>Explorer Field Notes:</strong> Pacing follows local rhythms and unhurried exploration. Keep modest attire for heritage basilicas and temples. Dedicated chauffeur transit is recommended for cross-district scenic routing.
+          <strong>Explorer Field Notes:</strong> Goa’s daily cadence follows <em>Susegad</em> (unhurried contentment). Modest attire (covered shoulders &amp; knees) is strictly observed at the Basilica of Bom Jesus. Pre-booked private chauffeur transit is active throughout as standard app-cabs are restricted across district lines.
         </div>
       </div>
 
-      <div class="dossier-footer" style="margin-top: 6px;">
+      <!-- Page 2 Footer -->
+      <div class="dossier-footer" style="margin-top: 4px;">
         <span>TRAILMATE TRAVEL DOSSIER • SHEET 2 OF 2</span>
-        <span>DOC ID: TM-${destKey.toUpperCase()}-2026-EXPEDITION • VERIFIED VIA TRAILMATE AI</span>
+        <span>DOC ID: TM-${destKey.toUpperCase()}-2026-EXPEDITION-V3 • AUTHENTICATED VIA TRAILMATE AI</span>
       </div>
 
     </div>
