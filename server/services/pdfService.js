@@ -101,7 +101,24 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
   const dest = trip.destination || 'Expedition';
   const destKey = getDestKey(dest);
   const headerArt = toBase64(path.join('public/images/headers', getHeaderArtName(destKey)));
-  const washiTape = toBase64('public/embellishments/washi/washi-gold-pinstripe.png');
+  const washiGold = toBase64('public/embellishments/washi/washi-gold-pinstripe.png');
+  const washiSage = toBase64('public/embellishments/washi/washi-sage-stripe.png');
+  const washiTerracotta = toBase64('public/embellishments/washi/washi-terracotta.png');
+  const washiTopo = toBase64('public/embellishments/washi/washi-topo-contour.png');
+  const washiKraft = toBase64('public/embellishments/washi/washi-natural-kraft.png');
+
+  const clipBrass = toBase64('public/embellishments/fasteners/fastener-brass-paperclip.png');
+  const clipBinder = toBase64('public/embellishments/fasteners/fastener-brass-binderclip.png');
+  const tackBrass = toBase64('public/embellishments/fasteners/fastener-brass-tack.png');
+
+  const botanicalPalm = toBase64('public/embellishments/botanicals/botanical-palm-frond.png');
+  const botanicalWildflower = toBase64('public/embellishments/botanicals/botanical-delicate-wildflower.png');
+  const botanicalEucalyptus = toBase64('public/embellishments/botanicals/botanical-eucalyptus-coins.png');
+
+  const scrapAirmail = toBase64('public/embellishments/paper-scraps/paper-scrap-airmail-label.png');
+  const stickerCamera = toBase64('public/embellishments/stickers/sticker-vintage-camera.png');
+  const stickerSeaShell = toBase64('public/embellishments/stickers/sticker-vintage-sea-shell.png');
+  const stickerLuggageTag = toBase64('public/embellishments/stickers/sticker-luggage-tag-travel-live.png');
   const waxSeal = toBase64('public/embellishments/stickers/sticker-crimson-wax-seal.png');
   const stampImg = toBase64(path.join('public/embellishments/stamps', `stamp-${destKey}.png`)) ||
                    toBase64('public/embellishments/stamps/stamp-goa.png');
@@ -385,6 +402,130 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
     .telemetry-chip strong {
       color: #944A1A;
     }
+    /* Scrapbook Tactile Elements */
+    .scrapbook-paperclip-hdr {
+      position: absolute;
+      top: -9px;
+      right: 14px;
+      width: 20px;
+      height: auto;
+      z-index: 10;
+      filter: drop-shadow(1px 2px 3px rgba(30, 20, 10, 0.3));
+      pointer-events: none;
+      transform: rotate(3deg);
+    }
+    .scrapbook-paperclip-notes {
+      position: absolute;
+      top: -8px;
+      left: 12px;
+      width: 18px;
+      height: auto;
+      z-index: 8;
+      filter: drop-shadow(1px 2px 3px rgba(30, 20, 10, 0.3));
+      pointer-events: none;
+      transform: rotate(-6deg);
+    }
+    .scrapbook-brass-tack {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      width: 15px;
+      height: 15px;
+      z-index: 10;
+      filter: drop-shadow(1px 2px 2px rgba(40, 20, 10, 0.35));
+      pointer-events: none;
+    }
+    .scrapbook-binder-clip {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: auto;
+      z-index: 8;
+      filter: drop-shadow(1px 2px 3px rgba(30, 20, 10, 0.3));
+      pointer-events: none;
+    }
+    .scrapbook-airmail-tag {
+      position: absolute;
+      top: -6px;
+      right: 10px;
+      width: 52px;
+      height: auto;
+      z-index: 5;
+      transform: rotate(-2.5deg);
+      filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.12));
+      pointer-events: none;
+    }
+    .scrapbook-luggage-tag {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      width: 32px;
+      height: auto;
+      opacity: 0.92;
+      filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.15));
+      transform: rotate(4deg);
+      pointer-events: none;
+    }
+    .scrapbook-botanical-palm {
+      position: absolute;
+      top: -12px;
+      left: -12px;
+      width: 52px;
+      height: auto;
+      z-index: 0;
+      transform: rotate(-22deg);
+      opacity: 0.85;
+      filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.1));
+      pointer-events: none;
+    }
+    .scrapbook-vintage-camera {
+      position: absolute;
+      bottom: -6px;
+      right: 6px;
+      width: 44px;
+      height: auto;
+      z-index: 8;
+      transform: rotate(6deg);
+      filter: drop-shadow(1px 3px 5px rgba(0,0,0,0.25));
+      pointer-events: none;
+    }
+    .scrapbook-sea-shell {
+      position: absolute;
+      bottom: 4px;
+      left: 6px;
+      width: 28px;
+      height: auto;
+      z-index: 6;
+      transform: rotate(-10deg);
+      filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.18));
+      pointer-events: none;
+    }
+    .scrapbook-botanical-eucalyptus {
+      position: absolute;
+      right: 12px;
+      top: -14px;
+      width: 38px;
+      height: auto;
+      z-index: 0;
+      transform: rotate(14deg);
+      opacity: 0.8;
+      filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.1));
+      pointer-events: none;
+    }
+    .scrapbook-botanical-sprig {
+      position: absolute;
+      top: -10px;
+      right: 135px;
+      width: 34px;
+      height: auto;
+      z-index: 0;
+      transform: rotate(18deg);
+      opacity: 0.82;
+      filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.08));
+      pointer-events: none;
+    }
     /* Section Cards */
     .foundation-card {
       background: #FFFFFF;
@@ -427,6 +568,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       border: 1px dashed #D6CAB8;
       border-radius: 6px;
       padding: 6px 8px;
+      position: relative;
     }
     .flight-route-strip {
       display: flex;
@@ -485,6 +627,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       flex-direction: column;
       justify-content: space-between;
       font-size: 7.2pt;
+      position: relative;
     }
     .chauffeur-title {
       font-weight: 700;
@@ -750,6 +893,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       margin-top: 6px;
       padding-top: 6px;
       border-top: 1px dashed #E5DED5;
+      position: relative;
     }
     .polaroid-frame-sm {
       background: #FFFFFF;
@@ -825,6 +969,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
       display: flex;
       align-items: center;
       gap: 7px;
+      position: relative;
     }
     .notes-icon {
       font-size: 13pt;
@@ -850,6 +995,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
       <!-- Header with Stitch Panoramic Artwork -->
       <div class="dossier-header">
+        <img src="${clipBrass}" class="scrapbook-paperclip-hdr" alt="" />
         <div class="stitch-strip-wrap">
           <img src="${headerArt}" class="stitch-strip" alt="Field Journal Engraving" />
         </div>
@@ -865,7 +1011,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
           <div class="embellishment-corner">
             <div class="postal-stamp-wrap">
-              <img src="${washiTape}" class="washi-tape-accent" alt="" />
+              <img src="${washiGold}" class="washi-tape-accent" alt="" />
               <img src="${stampImg}" class="postal-stamp-img" alt="${dest} Stamp" />
             </div>
             <img src="${waxSeal}" class="wax-seal-badge" alt="Verified Seal" />
@@ -889,6 +1035,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
         </div>
         <div class="flight-layout">
           <div class="flight-ticket-box">
+            <img src="${scrapAirmail}" class="scrapbook-airmail-tag" alt="Airmail" />
             <div class="flight-route-strip">
               <div>
                 <div class="airport-code">${flight.from}</div>
@@ -915,12 +1062,13 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
           </div>
 
           <div class="chauffeur-box">
+            <img src="${stickerLuggageTag}" class="scrapbook-luggage-tag" alt="Luggage Tag" />
             <div>
               <div class="chauffeur-title">
                 <span>🚗 Dedicated Ground Chauffeur Connection</span>
                 <span class="card-hdr-tag">PRE-BOOKED</span>
               </div>
-              <p style="margin: 2px 0 0 0; color: #554A43; font-size: 6.8pt;">
+              <p style="margin: 2px 0 0 0; color: #554A43; font-size: 6.8pt; padding-right: 30px;">
                 Private air-conditioned sedan meeting at <strong>Dabolim Airport Gate 2 Arrivals</strong>. Direct scenic transfer along coastal palm avenues to ${hotel.name} in Benaulim (approx. 45 min drive). Driver details dispatched 2 hrs prior to touchdown.
               </p>
             </div>
@@ -940,7 +1088,9 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
         </div>
         <div class="hotel-dossier-grid">
           <div class="hotel-polaroid-large">
-            <img src="${washiTape}" class="polaroid-washi" style="top: -5px; left: 42px;" alt="" />
+            <img src="${botanicalPalm}" class="scrapbook-botanical-palm" alt="" />
+            <img src="${washiTerracotta}" class="polaroid-washi" style="top: -5px; left: 10px; transform: rotate(-4deg);" alt="" />
+            <img src="${clipBinder}" class="scrapbook-binder-clip" alt="" />
             <img src="${photoHotel}" alt="${hotel.name}" />
             <div class="polaroid-caption">Taj Exotica Beachfront Villa</div>
           </div>
@@ -968,6 +1118,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
       <!-- Day 1 Detailed Timeline with Polaroid Imagery -->
       <div class="day-card" style="flex: 1; display: flex; flex-direction: column;">
+        <img src="${tackBrass}" class="scrapbook-brass-tack" alt="" />
         <div class="day-hdr">
           <div class="day-title-left">
             <span class="day-badge">Day 1</span>
@@ -1000,11 +1151,12 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
           <div class="polaroid-col">
             <div class="polaroid-frame" style="transform: rotate(1.5deg);">
-              <img src="${washiTape}" class="polaroid-washi" alt="" />
+              <img src="${washiSage}" class="polaroid-washi" style="top: -5px; left: 18px; transform: rotate(-4deg);" alt="" />
               <img src="${photoBenaulim}" alt="Benaulim Coast" />
               <div class="polaroid-caption">Benaulim Sunset Shoreline</div>
             </div>
             <div class="polaroid-frame" style="transform: rotate(-1.5deg);">
+              <img src="${washiGold}" class="polaroid-washi" style="top: -5px; left: 34px; transform: rotate(3deg);" alt="" />
               <img src="${photoHotel}" alt="Fisherman's Wharf" />
               <div class="polaroid-caption">River Sal Waterside Feast</div>
             </div>
@@ -1028,6 +1180,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
       <!-- Day 2: Old Goa & Spice Groves with Dual Polaroid Imagery -->
       <div class="day-card">
+        <img src="${clipBrass}" class="scrapbook-paperclip-hdr" style="top: -8px; right: 28px; transform: rotate(5deg);" alt="" />
         <div class="day-hdr">
           <div class="day-title-left">
             <span class="day-badge">Day 2</span>
@@ -1054,19 +1207,22 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
           <div class="polaroid-col">
             <div class="polaroid-frame" style="transform: rotate(-2deg);">
-              <img src="${washiTape}" class="polaroid-washi" alt="" />
+              <img src="${washiTerracotta}" class="polaroid-washi" style="top: -5px; left: 24px; transform: rotate(-3deg);" alt="" />
               <img src="${photoBomJesus}" alt="Basilica of Bom Jesus" />
               <div class="polaroid-caption">Basilica of Bom Jesus (1605)</div>
             </div>
             <div class="polaroid-frame" style="transform: rotate(2deg);">
+              <img src="${washiGold}" class="polaroid-washi" style="top: -5px; left: 32px; transform: rotate(3deg);" alt="" />
               <img src="${photoFontainhas}" alt="Fontainhas" />
               <div class="polaroid-caption">Fontainhas Latin Quarter</div>
             </div>
           </div>
         </div>
 
-        <!-- Extra Attraction Photo Strip for Day 2 -->
+        <!-- Extra Attraction Photo Strip for Day 2 with Scrapbook Accents -->
         <div class="day-photos-row">
+          <img src="${botanicalWildflower}" class="scrapbook-botanical-sprig" alt="" />
+          <img src="${stickerCamera}" class="scrapbook-vintage-camera" alt="Vintage Camera" />
           <div class="polaroid-frame-sm">
             <img src="${photoBomJesus}" alt="Basilica Interior" />
             <div class="polaroid-caption">Basilica Baroque Basalt</div>
@@ -1084,6 +1240,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
       <!-- Day 3: Palolem Crescent Bay & Mandovi Sunset Cruise -->
       <div class="day-card">
+        <img src="${stickerSeaShell}" class="scrapbook-sea-shell" alt="Sea Shell" />
         <div class="day-hdr">
           <div class="day-title-left">
             <span class="day-badge">Day 3</span>
@@ -1093,7 +1250,7 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
         </div>
 
         <div class="day-content-layout">
-          <div class="timeline-col">
+          <div class="timeline-col" style="padding-left: 28px;">
             ${(day3.stops || []).map(s => `
               <div class="milestone-item">
                 <div class="milestone-bullet"></div>
@@ -1110,11 +1267,12 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
           <div class="polaroid-col">
             <div class="polaroid-frame" style="transform: rotate(1.5deg);">
-              <img src="${washiTape}" class="polaroid-washi" alt="" />
+              <img src="${washiTopo}" class="polaroid-washi" style="top: -5px; left: 24px; transform: rotate(-3deg);" alt="" />
               <img src="${photoPalolem}" alt="Palolem Bay" />
               <div class="polaroid-caption">Palolem Crescent Lagoon</div>
             </div>
             <div class="polaroid-frame" style="transform: rotate(-1.5deg);">
+              <img src="${washiSage}" class="polaroid-washi" style="top: -5px; left: 32px; transform: rotate(4deg);" alt="" />
               <img src="${photoMandovi}" alt="Reis Magos Fort" />
               <div class="polaroid-caption">Reis Magos Twilight Cruise</div>
             </div>
@@ -1168,6 +1326,8 @@ export function buildItineraryHtml(trip = {}, itinerary = {}) {
 
       <!-- Field Notes / Susegad Advisory Box -->
       <div class="notes-box">
+        <img src="${clipBrass}" class="scrapbook-paperclip-notes" alt="" />
+        <img src="${botanicalEucalyptus}" class="scrapbook-botanical-eucalyptus" alt="" />
         <span class="notes-icon">🌿</span>
         <div>
           <strong>Explorer Field Notes:</strong> Goa’s daily cadence follows <em>Susegad</em> (unhurried contentment). Modest attire (covered shoulders &amp; knees) is strictly observed at the Basilica of Bom Jesus. Pre-booked private chauffeur transit is active throughout as standard app-cabs are restricted across district lines.
